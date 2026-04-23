@@ -33,7 +33,8 @@ class WatermarkMake:
         self.upload_btn.pack(side="left",padx=5)
         self.save_btn = tk.Button(
             btn_frame, text="Save Image",
-            font=self.save_font, cursor="hand2"
+            font=self.save_font, cursor="hand2",
+            command= self._save_img
         )
         self.save_btn.pack(side="left")
 
@@ -171,6 +172,19 @@ class WatermarkMake:
 
         self._last_wm_text = user_txt
         self._last_wm_size = user_size
+
+    def _save_img(self):
+        if not hasattr(self, "img"):
+            return
+            
+        file_path = filedialog.asksaveasfile(
+            defaultextension=".png",
+            filetypes=[("PNG Files", "*.png *"), ("JPEG Files", "*.jpeg")]
+        )
+        if not file_path:
+            return
+            
+        self.img.save(file_path)
    
 app = WatermarkMake(root)
 app.create_ui()
