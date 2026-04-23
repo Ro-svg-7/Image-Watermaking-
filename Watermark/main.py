@@ -99,6 +99,11 @@ class WatermarkMake:
             "Bottom Right"
         )
         self.pos_menu.grid(row=2, column=1,padx=5, pady=5)
+        color_btn = tk.Button(
+        controls_frame, text="Pick Color",
+        command=self.add_color
+        )
+        color_btn.grid(row=3, column=1)
 
     def _upload_img(self):
         file_name = filedialog.askopenfilename(initialdir="/gui/pillow",
@@ -131,8 +136,8 @@ class WatermarkMake:
             return
         user_size = int(self.font_size_var.get())
 
-        display_copy = self.img.copy()
-        draw = ImageDraw.Draw(display_copy)
+        save_img = self.original_img.copy()
+        draw = ImageDraw.Draw(save_img)
         try:
             wm_font = ImageFont.truetype("arial.ttf", user_size)
         except IOError:
@@ -144,7 +149,7 @@ class WatermarkMake:
         bbox = draw.textbbox((0,0), user_txt, font=wm_font)
         text_w = bbox[2] - bbox[0]
         text_h = bbox[3] - bbox[1]
-        width, height = display_copy.size
+        width, height = save_img.size
         position = (width - text_w - 10, height - text_h - 10)
 
         pos = self.pos_var.get()
@@ -167,24 +172,30 @@ class WatermarkMake:
 
         draw.text(position, user_txt, fill=getattr(self, "watermark_color", "white"), font=wm_font)
 
+        self.watermark_img = save_img
+
+        display_copy = save_img.copy()
+        display_copy.thumbnail((400, 400))
+
         self.tk_img = ImageTk.PhotoImage(display_copy)
-        self.img_lbl.config(image=self.tk_img, text="") 
+        self.img_lbl.config(image=self.tk_img, text="")
+        self.img_lbl.image = self.tk_img
 
         self._last_wm_text = user_txt
         self._last_wm_size = user_size
 
     def _save_img(self):
-        if not hasattr(self, "img"):
+        if not hasattr(self, "watermark_img"):
             return
             
-        file_path = filedialog.asksaveasfile(
+        file_path = filedialog.asksaveasfilename(
             defaultextension=".png",
             filetypes=[("PNG Files", "*.png *"), ("JPEG Files", "*.jpeg")]
         )
         if not file_path:
             return
             
-        self.img.save(file_path)
+        self.watermark_img.save(file_path)
    
 app = WatermarkMake(root)
 app.create_ui()
